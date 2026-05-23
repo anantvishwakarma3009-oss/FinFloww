@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinVue Pro - Advanced Analytics Ledger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+    <div class="container mx-auto p-4 max-w-6xl lg:p-8">
+        
+        <header class="mb-8 flex flex-col md:flex-row justify-between items-center bg-slate-900/60 backdrop-blur-md border border-slate-800 p-6 rounded-2xl gap-4">
+            <div class="text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-2">
+                    <span class="h-3 w-3 rounded-full bg-indigo-500 animate-pulse"></span>
+                    <h1 class="text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">FinVue Pro</h1>
+                </div>
+                <p class="text-slate-400 text-xs mt-1">Real-time Analytics • Cross-Filtered Timeframe Charts</p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+                <div class="flex items-center bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 gap-3 w-full sm:w-auto justify-between">
+                    <span class="text-xs font-medium text-slate-400">Smart Advisor</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="advisor-toggle" onchange="toggleAdvisor(this.checked)" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto overflow-x-auto custom-scrollbar">
+                    <button onclick="setFilter('all')" id="btn-all" class="flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-lg">All</button>
+                    <button onclick="setFilter('day')" id="btn-day" class="flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">Today</button>
+                    <button onclick="setFilter('week')" id="btn-week" class="flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">Weekly</button>
+                    <button onclick="setFilter('month')" id="btn-month" class="flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">Monthly</button>
+                    <button onclick="setFilter('year')" id="btn-year" class="flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">Yearly</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl mb-8 shadow-xl">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 id="chart-heading" class="text-sm font-bold uppercase tracking-wider text-slate-300">Visual Analytics Trend</h3>
+                    <p id="chart-subheading" class="text-[11px] text-slate-500 mt-0.5">Showing transactional velocity distribution</p>
+                </div>
+                <div class="flex gap-4 text-[10px] font-semibold uppercase tracking-wider">
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-emerald-500 rounded-sm"></span><span class="text-slate-400">Income</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-rose-500 rounded-sm"></span><span class="text-slate-400">Expenses</span></div>
+                </div>
+            </div>
+            <div id="chart-container" class="w-full pt-4 overflow-x-auto custom-scrollbar"></div>
+        </div>
+
+        <div id="advisor-card" class="bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/20 p-6 rounded-2xl mb-8 shadow-2xl transition-all duration-300 hidden">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 text-sm">💡</span>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-200">Auto-Budgeting Insights</h3>
+                    <p class="text-[11px] text-slate-400">50/30/20 Financial rule based allocation</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-950/50 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Kharch / Use (50%)</span>
+                    <h2 id="suggest-use" class="text-xl font-bold text-slate-200 mt-0.5">₹0</h2>
+                </div>
+                <div class="bg-slate-950/50 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Investment (30%)</span>
+                    <h2 id="suggest-invest" class="text-xl font-bold text-slate-200 mt-0.5">₹0</h2>
+                </div>
+                <div class="bg-slate-950/50 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Bachat / Savings (20%)</span>
+                    <h2 id="suggest-save" class="text-xl font-bold text-slate-200 mt-0.5">₹0</h2>
+                </div>
+            </div>
+            <div id="budget-alert" class="mt-4 p-3 rounded-xl text-xs font-semibold text-center hidden transition-all"></div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded w-max">Total Income</span>
+                <h2 id="stat-income" class="text-xl lg:text-2xl font-bold mt-3 text-slate-100">₹0</h2>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-rose-400 uppercase tracking-wider bg-rose-500/10 px-2 py-0.5 rounded w-max">Total Spends</span>
+                <h2 id="stat-expense" class="text-xl lg:text-2xl font-bold mt-3 text-slate-100">₹0</h2>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-sky-400 uppercase tracking-wider bg-sky-500/10 px-2 py-0.5 rounded w-max">Lena Hai</span>
+                <h2 id="stat-receive" class="text-xl lg:text-2xl font-bold mt-3 text-slate-100">₹0</h2>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider bg-amber-500/10 px-2 py-0.5 rounded w-max">Dena Hai</span>
+                <h2 id="stat-pay" class="text-xl lg:text-2xl font-bold mt-3 text-slate-100">₹0</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="space-y-6">
+                <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-2"><span>➕</span> Add Ledger Entry</h3>
+                    <form id="transaction-form" onsubmit="addTransaction(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Category Type</label>
+                            <select id="tx-type" class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition">
+                                <option value="income">Income (Kamai)</option>
+                                <option value="expense">Expense (Kharcha)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Description / Note</label>
+                            <input type="text" id="tx-desc" maxlength="60" placeholder="e.g., Office Salary, Food Delivery" required class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-sm placeholder:text-slate-700 focus:outline-none focus:border-indigo-500 transition">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Amount (₹)</label>
+                                <input type="number" id="tx-amount" min="0.01" step="0.01" placeholder="0" required class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-sm placeholder:text-slate-700 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Date</label>
+                                <input type="date" id="tx-date" required class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-xs focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs tracking-wider uppercase p-3 rounded-xl shadow-lg transition cursor-pointer">Post Entry</button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-2"><span>🤝</span> Khata Book (Udhaar)</h3>
+                    <form id="udhaar-form" onsubmit="addUdhaar(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Action</label>
+                            <select id="ud-type" class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition">
+                                <option value="receive">Lena Hai (To Receive)</option>
+                                <option value="pay">Dena Hai (To Pay)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Person Name</label>
+                                <input type="text" id="ud-name" maxlength="30" placeholder="Name" required class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-sm placeholder:text-slate-700 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 font-medium mb-1.5">Amount (₹)</label>
+                                <input type="number" id="ud-amount" min="0.01" step="0.01" placeholder="0" required class="w-full bg-slate-950 border border-slate-800 text-slate-200 p-2.5 rounded-xl text-sm placeholder:text-slate-700 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs tracking-wider uppercase p-3 rounded-xl border border-slate-700 transition cursor-pointer">Register Udhaar</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Transaction History</h3>
+                        <span id="filter-title" class="text-[10px] font-bold bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-full border border-indigo-500/20">All Time</span>
+                    </div>
+                    <div class="overflow-y-auto max-h-64 space-y-2 pr-1 custom-scrollbar" id="tx-list"></div>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">Active Len-Den Accounts</h3>
+                    <div class="overflow-y-auto max-h-64 space-y-2 pr-1 custom-scrollbar" id="udhaar-list"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function generateUniqueId() {
+            return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        }
+
+        // High-Protection Safe Engine Core LocalStorage Parser
+        function safeJSONParse(key, defaultValue) {
+            try {
+                const item = localStorage.getItem(key);
+                if (!item) return defaultValue;
+                const parsed = JSON.parse(item);
+                return Array.isArray(parsed) ? parsed : defaultValue;
+            } catch (e) {
+                console.warn(`Resetting corrupted storage key "${key}"`);
+                return defaultValue;
+            }
+        }
+
+        // Global State Isolation
+        let transactions = safeJSONParse('txs', []);
+        let udhaars = safeJSONParse('uds', []);
+        let showAdvisor = localStorage.getItem('showAdvisor') !== 'false'; 
+        let currentFilter = 'all';
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, match => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;'
+            }[match]));
+        }
+
+        function parseLocalDate(dateStr) {
+            const parts = dateStr.split('-');
+            return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+        }
+
+        // Initial DOM Sync
+        document.getElementById('advisor-toggle').checked = showAdvisor;
+        toggleAdvisorVisuals(showAdvisor);
+        
+        const localTodayStr = new Date().toLocaleDateString('sv').split(' ')[0]; 
+        document.getElementById('tx-date').value = localTodayStr;
+
+        function toggleAdvisor(isChecked) {
+            showAdvisor = isChecked;
+            localStorage.setItem('showAdvisor', showAdvisor);
+            toggleAdvisorVisuals(showAdvisor);
+        }
+
+        function toggleAdvisorVisuals(isShowing) {
+            const card = document.getElementById('advisor-card');
+            if (card) isShowing ? card.classList.remove('hidden') : card.classList.add('hidden');
+        }
+
+        // Form Submit Interceptor & Mutator Pipeline
+        function addTransaction(e) {
+            e.preventDefault(); 
+            
+            const type = document.getElementById('tx-type').value;
+            const desc = document.getElementById('tx-desc').value.trim();
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const date = document.getElementById('tx-date').value;
+
+            if (!desc || isNaN(amount) || amount <= 0 || !date) {
+                alert('Please enter valid data.'); return;
+            }
+
+            // State Manipulation
+            transactions.push({ id: generateUniqueId(), type, desc, amount, date });
+            
+            // Sync & Render
+            saveAndRender();
+            
+            // UI Component Reset
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-date').value = localTodayStr;
+        }
+
+        function addUdhaar(e) {
+            e.preventDefault(); 
+            
+            const type = document.getElementById('ud-type').value;
+            const name = document.getElementById('ud-name').value.trim();
+            const amount = parseFloat(document.getElementById('ud-amount').value);
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                alert('Please fill out all fields.'); return;
+            }
+
+            udhaars.push({ id: generateUniqueId(), type, name, amount });
+            saveAndRender();
+            
+            document.getElementById('ud-name').value = '';
+            document.getElementById('ud-amount').value = '';
+        }
+
+        function deleteTx(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveAndRender();
+        }
+
+        function deleteUdhaar(id) {
+            udhaars = udhaars.filter(u => u.id !== id);
+            saveAndRender();
+        }
+
+        // Hard Core LocalStorage Pipeline
+        function saveAndRender() {
+            localStorage.setItem('txs', JSON.stringify(transactions));
+            localStorage.setItem('uds', JSON.stringify(udhaars));
+            renderDashboard();
+        }
+
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            ['all', 'day', 'week', 'month', 'year'].forEach(f => {
+                const btn = document.getElementById(`btn-${f}`);
+                if (btn) btn.className = (f === filterType) 
+                    ? "flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-lg"
+                    : "flex-1 md:flex-initial px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200";
+            });
+            document.getElementById('filter-title').innerText = filterType === 'all' ? 'All Time' : filterType.charAt(0).toUpperCase() + filterType.slice(1);
+            renderDashboard();
+        }
+
+        function matchesFilter(dateStr) {
+            if (currentFilter === 'all') return true;
+            
+            const recordDate = parseLocalDate(dateStr);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            if (currentFilter === 'day') {
+                return recordDate.getTime() === today.getTime();
+            }
+     
